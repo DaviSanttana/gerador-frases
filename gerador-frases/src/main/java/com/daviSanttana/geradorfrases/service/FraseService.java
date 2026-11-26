@@ -45,7 +45,7 @@ public class FraseService {
     private String traduzirParaPortugues(String textoIngles) {
         try {
             TraducaoExterna resposta = restClient.get()
-                    .uri("\"https://api.mymemory.translated.net/get?q={texto}&langpair=en|pt-BR&de=batatovisk0330@gmail.com", textoIngles)
+                    .uri("https://api.mymemory.translated.net/get?q={texto}&langpair=en|pt-BR&de=batatovisk0330@gmail.com", textoIngles)
                     .retrieve()
                     .body(TraducaoExterna.class);
 
