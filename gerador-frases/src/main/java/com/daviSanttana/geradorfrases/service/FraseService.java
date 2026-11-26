@@ -45,12 +45,18 @@ public class FraseService {
     private String traduzirParaPortugues(String textoIngles) {
         try {
             TraducaoExterna resposta = restClient.get()
-                    .uri("https://api.mymemory.translated.net/get?q={texto}&langpair=en|pt-BR&de=batatovisk0330@gmail.com", textoIngles)
+                    .uri("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&dj=1&q={texto}", textoIngles)
                     .retrieve()
                     .body(TraducaoExterna.class);
 
-            if (resposta != null && resposta.responseData() != null) {
-                return resposta.responseData().translatedText();
+            if (resposta != null && resposta.sentences() != null && !resposta.sentences().isEmpty()) {
+                StringBuilder traduzido = new StringBuilder();
+                for (TraducaoExterna.Sentenca s : resposta.sentences()) {
+                    if (s.trans() != null) {
+                        traduzido.append(s.trans());
+                    }
+                }
+                return traduzido.toString();
             }
         } catch (Exception e) {
             System.err.println("Erro ao traduzir frase: " + e.getMessage());

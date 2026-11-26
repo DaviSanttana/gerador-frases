@@ -1,5 +1,7 @@
 package com.daviSanttana.geradorfrases.model;
 
-public record TraducaoExterna(ResponseData responseData) {
-    public record ResponseData(String translatedText) {}
+import java.util.List;
+
+public record TraducaoExterna(List<Sentenca> sentences) {
+    public record Sentenca(String trans) {}
 }
