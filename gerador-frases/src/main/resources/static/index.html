@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Frases</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --fundo: #121214;
+            --card: #1c1c21;
+            --borda: #2e2e36;
+            --texto-frase: #f4f4f5;
+            --texto-autor: #a1a1aa;
+            --botao-borda: #71717a;
+            --botao-hover: #f4f4f5;
+            --botao-hover-texto: #121214;
+
+            --fonte-frase: 'Playfair Display', Georgia, serif;
+            --fonte-ui: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--fundo);
+            color: var(--texto-frase);
+            font-family: var(--fonte-ui);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 16px;
+            max-width: 520px;
+            width: 100%;
+            padding: 48px 36px;
+            text-align: center;
+        }
+
+        #frase {
+            font-family: var(--fonte-frase);
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        #autor {
+            font-family: var(--fonte-frase);
+            font-style: italic;
+            font-size: 1rem;
+            color: var(--texto-autor);
+            margin-bottom: 36px;
+        }
+
+        button {
+            background: transparent;
+            color: var(--texto-frase);
+            border: 1px solid var(--botao-borda);
+            border-radius: 999px;
+            padding: 12px 28px;
+            font-family: var(--fonte-ui);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--botao-hover);
+            color: var(--botao-hover-texto);
+        }
+    </style>
+</head>
+<body>
+<main class="card">
+    <p id="frase">Carregando frase...</p>
+    <p id="autor"></p>
+    <button id="btn-nova-frase" type="button">Nova Frase</button>
+</main>
+
+<script>
+    const elementoFrase = document.getElementById('frase');
+    const elementoAutor = document.getElementById('autor');
+    const botao = document.getElementById('btn-nova-frase');
+
+    async function carregarFrase() {
+        try {
+            const resposta = await fetch('/api/frases/aleatoria');
+            const dados = await resposta.json();
+
+            elementoFrase.textContent = `"${dados.texto}"`;
+            elementoAutor.textContent = dados.ano
+                ? `— ${dados.autor}, ${dados.ano}`
+                : `— ${dados.autor}`;
+        } catch (erro) {
+            elementoFrase.textContent = 'Não foi possível carregar uma frase agora.';
+            elementoAutor.textContent = '';
+        }
+    }
+
+    botao.addEventListener('click', carregarFrase);
+    carregarFrase();
+</script>
+</body>
+</html>
