@@ -2,7 +2,10 @@ package com.daviSanttana.geradorfrases.service;
 
 
 import com.daviSanttana.geradorfrases.model.Frase;
+import com.daviSanttana.geradorfrases.model.QuoteExterna;
+import com.daviSanttana.geradorfrases.model.TraducaoExterna;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Random;
@@ -10,6 +13,8 @@ import java.util.Random;
 @Service
 public class FraseService {
     private final Random random = new Random();
+
+    private final RestClient restClient = RestClient.create();
 
     private final List<Frase> frases = List.of(
             new Frase("Havendo amor, pode-se viver, mesmo sem felicidade", "Fiódor Dostoiévski", 1848),
@@ -21,7 +26,35 @@ public class FraseService {
 
 
     public Frase obterFraseAleatoria(){
+        try {
+            QuoteExterna externa = restClient.get().
+                    uri("https://dummyjson.com/quotes/random").
+                    retrieve().
+                    body(QuoteExterna.class);
+
+            if (externa != null){
+                String textoTraduzido = traduzirParaPortugues(externa.quote());
+                return new Frase(textoTraduzido, externa.author(), null);
+            }
+        }catch (Exception e){
+        }
         int indice = random.nextInt(frases.size());
         return frases.get(indice);
     }
+
+    private String traduzirParaPortugues(String textoIngles) {
+        try {
+            TraducaoExterna resposta = restClient.get()
+                    .uri("https://api.mymemory.translated.net/get?q={texto}&langpair=en|pt-BR", textoIngles)
+                    .retrieve()
+                    .body(TraducaoExterna.class);
+
+            if (resposta != null && resposta.responseData() != null) {
+                return resposta.responseData().translatedText();
+            }
+        } catch (Exception e) {
+        }
+        return textoIngles;
+    }
+
 }
