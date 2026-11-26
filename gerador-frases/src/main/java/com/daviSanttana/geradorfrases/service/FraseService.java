@@ -3,7 +3,6 @@ package com.daviSanttana.geradorfrases.service;
 
 import com.daviSanttana.geradorfrases.model.Frase;
 import com.daviSanttana.geradorfrases.model.QuoteExterna;
-import com.daviSanttana.geradorfrases.model.TraducaoExterna;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -25,43 +24,21 @@ public class FraseService {
     );
 
 
-    public Frase obterFraseAleatoria(){
+    public Frase obterFraseAleatoria() {
         try {
-            QuoteExterna externa = restClient.get().
-                    uri("https://dummyjson.com/quotes/random").
-                    retrieve().
-                    body(QuoteExterna.class);
+            QuoteExterna externa = restClient.get()
+                    .uri("https://dummyjson.com/quotes/random")
+                    .retrieve()
+                    .body(QuoteExterna.class);
 
-            if (externa != null){
-                String textoTraduzido = traduzirParaPortugues(externa.quote());
-                return new Frase(textoTraduzido, externa.author(), null);
+            if (externa != null) {
+                return new Frase(externa.quote(), externa.author(), null);
             }
-        }catch (Exception e){
+        } catch (Exception e) {
+            System.err.println("Erro ao buscar frase externa: " + e.getMessage());
         }
+
         int indice = random.nextInt(frases.size());
         return frases.get(indice);
     }
-
-    private String traduzirParaPortugues(String textoIngles) {
-        try {
-            TraducaoExterna resposta = restClient.get()
-                    .uri("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&dj=1&q={texto}", textoIngles)
-                    .retrieve()
-                    .body(TraducaoExterna.class);
-
-            if (resposta != null && resposta.sentences() != null && !resposta.sentences().isEmpty()) {
-                StringBuilder traduzido = new StringBuilder();
-                for (TraducaoExterna.Sentenca s : resposta.sentences()) {
-                    if (s.trans() != null) {
-                        traduzido.append(s.trans());
-                    }
-                }
-                return traduzido.toString();
-            }
-        } catch (Exception e) {
-            System.err.println("Erro ao traduzir frase: " + e.getMessage());
-        }
-        return textoIngles;
-    }
-
 }
